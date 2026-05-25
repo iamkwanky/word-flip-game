@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Word Flip Game</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      touch-action: manipulation;
+    }
+
+    html {
+      height: 100%;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100%;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      display: -webkit-box;
+      display: -webkit-flex;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-pack: center;
+      -webkit-justify-content: center;
+      -ms-flex-pack: center;
+      justify-content: center;
+      -webkit-box-align: start;
+      -webkit-align-items: flex-start;
+      -ms-flex-align: start;
+      align-items: flex-start;
+      background-color: #f0f4f8;
+      -webkit-font-smoothing: antialiased;
+      padding: 1.5rem 0;
+    }
+
+    .container {
+      width: 92%;
+      max-width: 520px;
+      background-color: #f8f9fa;
+      border-radius: 1rem;
+      padding: 1.5rem;
+      text-align: center;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.12);
+    }
+
+    h1 {
+      color: #3b82f6;
+      margin: 0 0 1.5rem 0;
+      font-size: 1.6rem;
+    }
+
+    .flip-cards {
+      display: -webkit-box;
+      display: -webkit-flex;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-pack: center;
+      -webkit-justify-content: center;
+      -ms-flex-pack: center;
+      justify-content: center;
+      -webkit-flex-wrap: wrap;
+      -ms-flex-wrap: wrap;
+      flex-wrap: wrap;
+      /* Use negative margin instead of gap — gap is unsupported on iOS Safari < 14.5 */
+      margin-left: -0.375rem;
+      margin-right: -0.375rem;
+      margin-bottom: 1.5rem;
+    }
+
+    .flip-card {
+      display: -webkit-box;
+      display: -webkit-flex;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-orient: vertical;
+      -webkit-box-direction: normal;
+      -webkit-flex-direction: column;
+      -ms-flex-direction: column;
+      flex-direction: column;
+      -webkit-box-align: center;
+      -webkit-align-items: center;
+      -ms-flex-align: center;
+      align-items: center;
+      /* Use padding instead of gap for iOS Safari compatibility */
+      padding: 0 0.375rem;
+    }
+
+    .letter-card {
+      width: 100px;
+      height: 120px;
+      display: -webkit-box;
+      display: -webkit-flex;
+      display: -ms-flexbox;
+      display: flex;
+      -webkit-box-align: center;
+      -webkit-align-items: center;
+      -ms-flex-align: center;
+      align-items: center;
+      -webkit-box-pack: center;
+      -webkit-justify-content: center;
+      -ms-flex-pack: center;
+      justify-content: center;
+      background-color: white;
+      border: 2.5px solid #3b82f6;
+      border-radius: 0.75rem;
+      box-shadow: 0 2px 8px rgba(59, 130, 246, 0.15);
+      font-size: 3rem;
+      font-weight: bold;
+      color: #1e40af;
+      -webkit-transition: opacity 0.25s ease, -webkit-transform 0.25s ease;
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      will-change: transform, opacity;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    .letter-card.flipping {
+      -webkit-transform: scaleY(0);
+      -ms-transform: scaleY(0);
+      transform: scaleY(0);
+      opacity: 0;
+    }
+
+    .randomize-btn {
+      /* margin-top instead of gap on parent — iOS Safari < 14.5 doesn't support gap */
+      margin-top: 0.5rem;
+      width: 100%;
+      padding: 0.6rem 1.2rem;
+      min-width: 90px;
+      min-height: 44px;
+      background-color: #3b82f6;
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      -webkit-transition: background-color 0.2s, opacity 0.2s;
+      transition: background-color 0.2s, opacity 0.2s;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    .randomize-btn:active {
+      opacity: 0.8;
+    }
+
+    .randomize-btn:disabled {
+      background-color: #93c5fd;
+      cursor: not-allowed;
+      opacity: 0.7;
+    }
+
+    .current-word {
+      margin: 0.75rem 0 0.25rem;
+      font-size: 1.1rem;
+      color: #374151;
+    }
+
+    .word-text {
+      font-weight: 700;
+      color: #1e40af;
+      letter-spacing: 0.1em;
+    }
+
+    .word-count {
+      margin: 0.25rem 0 1rem;
+      font-size: 1rem;
+      color: #6b7280;
+    }
+
+    .reset-button {
+      padding: 0.6rem 1.2rem;
+      min-height: 44px;
+      background-color: #ef4444;
+      color: white;
+      border: none;
+      border-radius: 0.5rem;
+      cursor: pointer;
+      -webkit-appearance: none;
+      -moz-appearance: none;
+      appearance: none;
+      font-size: 0.9rem;
+      font-weight: 600;
+      font-family: inherit;
+      margin-top: 0.5rem;
+      -webkit-transition: background-color 0.2s, opacity 0.2s;
+      transition: background-color 0.2s, opacity 0.2s;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+      user-select: none;
+    }
+
+    .reset-button:active {
+      opacity: 0.8;
+    }
+
+    .no-options-msg {
+      color: #dc2626;
+      font-size: 0.85rem;
+      margin-top: 0.3rem;
+      min-height: 1.2em;
+    }
+
+    @media (max-width: 400px) {
+      .letter-card {
+        width: 82px;
+        height: 100px;
+        font-size: 2.4rem;
+      }
+      .randomize-btn {
+        padding: 0.5rem 0.8rem;
+        font-size: 0.82rem;
+        min-width: 80px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Word Flip Game</h1>
+
+    <div class="flip-cards" id="flipCards"></div>
+
+    <div class="current-word">
+      Current word: <span class="word-text" id="currentWord"></span>
+    </div>
+
+    <div class="word-count">
+      Words created: <span id="wordCount">0</span>
+    </div>
+
+    <button type="button" class="reset-button" id="resetButton">Reset to CAT</button>
+  </div>
+
+  <script>
+    (function() {
+      // Polyfill for older browsers
+      if (!Array.prototype.indexOf) {
+        Array.prototype.indexOf = function(searchElement, fromIndex) {
+          fromIndex = fromIndex || 0;
+          for (var i = fromIndex; i < this.length; i++) {
+            if (i in this && this[i] === searchElement) return i;
+          }
+          return -1;
+        };
+      }
+
+      // requestAnimationFrame polyfill for older iOS
+      var raf = window.requestAnimationFrame ||
+                window.webkitRequestAnimationFrame ||
+                function(fn) { setTimeout(fn, 16); };
+
+      var initialWord = "cat";
+
+      var validWords = [
+        // A
+        "ace","act","add","age","ago","aid","aim","air","ale","all","amp","and","ant","ape","apt","arc","are","ark","arm","art","ash","ask","ate","awe","axe","aye",
+        // B
+        "bad","bag","ban","bar","bat","bay","bed","beg","bet","bid","big","bin","bit","bob","bog","boo","bop","bot","bow","box","boy","bud","bug","bun","bus","but","buy","bye",
+        // C
+        "cab","cam","can","cap","car","cat","cob","cod","cog","cop","cot","cow","cry","cub","cup","cut",
+        // D
+        "dab","dad","dam","day","den","dew","did","dig","dim","dip","doe","dog","dot","dry","dub","dud","due","dug","duo","dye",
+        // E
+        "ear","eat","eel","egg","ego","elf","elk","elm","emu","end","era","eve","ewe","eye",
+        // F
+        "fad","fan","far","fat","fax","fed","few","fib","fig","fin","fit","fix","fly","foe","fog","for","fox","fry","fun","fur",
+        // G
+        "gab","gag","gap","gas","gel","gem","get","gig","gin","god","got","gum","gun","gut","guy","gym",
+        // H
+        "had","ham","has","hat","hay","hem","hen","her","hid","him","hip","his","hit","hog","hop","hot","how","hub","hug","hum","hut",
+        // I
+        "ice","icy","ill","imp","ink","inn","ion","ivy",
+        // J
+        "jab","jam","jar","jaw","jay","jet","jig","job","jog","jot","joy","jug","jut",
+        // K
+        "keg","key","kid","kin","kit",
+        // L
+        "lab","lad","lag","lap","law","lax","lay","led","leg","let","lid","lip","lit","log","lop","lot","low","lug",
+        // M
+        "mad","man","map","mat","men","met","mid","mix","mob","mop","mud","mug","mum",
+        // N
+        "nag","nap","nip","nit","nod","nor","not","now","nun","nut",
+        // O
+        "oak","oar","oat","odd","ode","off","oil","old","one","orb","ore","our","out","owe","owl","own",
+        // P
+        "pad","pal","pan","par","pat","paw","pay","pea","peg","pen","pet","pie","pig","pin","pit","ply","pod","pop","pot","pow","pro","pub","pun","pup","pus","put",
+        // R
+        "rag","ram","ran","rap","rat","raw","ray","red","ref","rep","rid","rig","rim","rip","rob","rod","rot","row","rub","rug","rum","run","rut","rye",
+        // S
+        "sad","sag","sap","sat","saw","say","sea","set","sew","shy","sin","sip","sir","sit","ski","sky","sly","sob","son","sow","soy","spa","spy","sub","sue","sum","sun",
+        // T
+        "tab","tan","tap","tar","tax","tea","ten","tie","tip","toe","ton","too","top","tot","tow","toy","try","tub","tug","two",
+        // U
+        "urn","use",
+        // V
+        "van","vet","vow",
+        // W
+        "wad","war","was","wax","web","wed","wig","win","wit","woe","wok","won","woo","wow",
+        // Y
+        "yak","yam","yap","yep","yes","yet","you",
+        // Z
+        "zap","zit","zoo"
+      ];
+
+      // Build lookup tables using for loops (avoids forEach for maximum compatibility)
+      var positionOptions = { 0: {}, 1: {}, 2: {} };
+
+      for (var w = 0; w < validWords.length; w++) {
+        var wl = validWords[w].split('');
+
+        var k0 = wl[1] + wl[2];
+        if (!positionOptions[0][k0]) positionOptions[0][k0] = [];
+        if (positionOptions[0][k0].indexOf(wl[0]) === -1) positionOptions[0][k0].push(wl[0]);
+
+        var k1 = wl[0] + wl[2];
+        if (!positionOptions[1][k1]) positionOptions[1][k1] = [];
+        if (positionOptions[1][k1].indexOf(wl[1]) === -1) positionOptions[1][k1].push(wl[1]);
+
+        var k2 = wl[0] + wl[1];
+        if (!positionOptions[2][k2]) positionOptions[2][k2] = [];
+        if (positionOptions[2][k2].indexOf(wl[2]) === -1) positionOptions[2][k2].push(wl[2]);
+      }
+
+      var letters = initialWord.split('');
+      var flipping = [false, false, false];
+      var wordCount = 0;
+      var wordsCreated = {};
+      wordsCreated[initialWord] = true;
+
+      // Persistent references to DOM elements — built once, updated in-place.
+      // Rebuilding the DOM on every state change causes iOS Safari to drop touch
+      // events when the tapped button is removed mid-gesture.
+      var cardElements = [];
+
+      function getOtherPositions(position) {
+        if (position === 0) return [1, 2];
+        if (position === 1) return [0, 2];
+        return [0, 1];
+      }
+
+      function initDOM() {
+        var container = document.getElementById('flipCards');
+        container.innerHTML = '';
+        cardElements = [];
+
+        for (var i = 0; i < 3; i++) {
+          var cardDiv = document.createElement('div');
+          cardDiv.className = 'flip-card';
+
+          var letterCard = document.createElement('div');
+          letterCard.className = 'letter-card';
+          letterCard.textContent = letters[i].toUpperCase();
+
+          var btn = document.createElement('button');
+          btn.setAttribute('type', 'button');
+          btn.className = 'randomize-btn';
+          btn.textContent = 'Randomize';
+
+          (function(idx) {
+            btn.addEventListener('click', function(e) {
+              e.preventDefault();
+              randomizeLetter(idx);
+            });
+          })(i);
+
+          var msg = document.createElement('div');
+          msg.className = 'no-options-msg';
+
+          cardDiv.appendChild(letterCard);
+          cardDiv.appendChild(btn);
+          cardDiv.appendChild(msg);
+          container.appendChild(cardDiv);
+
+          cardElements.push({ letterCard: letterCard, button: btn, msg: msg });
+        }
+      }
+
+      function updateDisplay() {
+        document.getElementById('currentWord').textContent = letters.join('').toUpperCase();
+        document.getElementById('wordCount').textContent = wordCount;
+
+        for (var i = 0; i < 3; i++) {
+          cardElements[i].button.disabled = flipping[i];
+          cardElements[i].button.textContent = flipping[i] ? 'Flipping...' : 'Randomize';
+        }
+      }
+
+      function randomizeLetter(index) {
+        if (flipping[index]) return;
+
+        var otherPositions = getOtherPositions(index);
+        var key = letters[otherPositions[0]] + letters[otherPositions[1]];
+        var rawOptions = positionOptions[index][key] || [];
+
+        // Filter out current letter without mutating the stored array
+        var options = [];
+        for (var j = 0; j < rawOptions.length; j++) {
+          if (rawOptions[j] !== letters[index]) options.push(rawOptions[j]);
+        }
+
+        if (options.length === 0) {
+          var msgEl = cardElements[index].msg;
+          msgEl.textContent = 'No moves here — try another letter!';
+          setTimeout(function() { msgEl.textContent = ''; }, 2500);
+          return;
+        }
+
+        var newLetter = options[Math.floor(Math.random() * options.length)];
+
+        flipping[index] = true;
+        updateDisplay();
+
+        var letterCard = cardElements[index].letterCard;
+
+        // Trigger flip-out by adding the class to an already-rendered element,
+        // so the CSS transition actually fires (element must exist in DOM first).
+        letterCard.className = 'letter-card flipping';
+
+        setTimeout(function() {
+          // Swap letter at the midpoint (card is invisible at scaleY 0)
+          letters[index] = newLetter;
+          letterCard.textContent = newLetter.toUpperCase();
+
+          // Trigger flip-in: remove class after a frame so the browser registers
+          // the text change before starting the transition back.
+          raf(function() {
+            letterCard.className = 'letter-card';
+          });
+
+          flipping[index] = false;
+
+          var currentWord = letters.join('');
+          if (!wordsCreated[currentWord]) {
+            wordsCreated[currentWord] = true;
+            wordCount++;
+          }
+
+          updateDisplay();
+        }, 250);
+      }
+
+      function init() {
+        initDOM();
+        updateDisplay();
+
+        document.getElementById('resetButton').addEventListener('click', function(e) {
+          e.preventDefault();
+          letters = initialWord.split('');
+          flipping = [false, false, false];
+          wordCount = 0;
+          wordsCreated = {};
+          wordsCreated[initialWord] = true;
+
+          for (var i = 0; i < 3; i++) {
+            cardElements[i].letterCard.className = 'letter-card';
+            cardElements[i].letterCard.textContent = letters[i].toUpperCase();
+            cardElements[i].msg.textContent = '';
+          }
+
+          updateDisplay();
+        });
+      }
+
+      // Cross-browser DOM ready
+      function domReady(fn) {
+        if (document.readyState === 'complete' || document.readyState === 'interactive') {
+          setTimeout(fn, 1);
+        } else if (document.addEventListener) {
+          document.addEventListener('DOMContentLoaded', fn);
+        } else {
+          document.attachEvent('onreadystatechange', function() {
+            if (document.readyState === 'complete') fn();
+          });
+        }
+      }
+
+      domReady(init);
+    })();
+  </script>
+</body>
+</html>
